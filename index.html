@@ -1,0 +1,278 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Reqora: turn a vague request into a clear brief</title>
+<style>
+:root{--ink:#14201f;--mute:#53635f;--bg:#f2f6f5;--card:#fff;--line:#cdd9d6;--acc:#0f766e;--accd:#0a524c;
+--ok:#0b5d33;--okbg:#d9f0e2;--un:#7a4e00;--unbg:#fcebc0;--mi:#8f1d1d;--mibg:#f9dcdc}
+@media(prefers-color-scheme:dark){:root{--ink:#e8f0ee;--mute:#a3b4b0;--bg:#0f1716;--card:#172321;--line:#2c3f3b;--acc:#35b5a8;--accd:#7fd9cf;
+--ok:#8be0ae;--okbg:#17402a;--un:#f2c66b;--unbg:#4a3706;--mi:#f6a3a3;--mibg:#4d1b1b}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+h1,h2,h3,.serif{font-family:"Iowan Old Style",Palatino,Georgia,"Times New Roman",serif;letter-spacing:-.01em}
+header,main,footer{max-width:1120px;margin:0 auto;padding:0 20px}
+header{padding-top:36px}
+h1{font-size:clamp(2rem,5vw,3.2rem);line-height:1.1;margin:0 0 8px;color:var(--acc)}
+.lead{font-size:1.15rem;max-width:62ch;color:var(--mute);margin:0 0 24px}
+h2{font-size:1.5rem;margin:28px 0 10px}
+h3{font-size:1.1rem;margin:18px 0 8px}
+textarea,input{width:100%;font:inherit;color:var(--ink);background:var(--card);border:1.5px solid var(--line);border-radius:8px;padding:12px}
+textarea{min-height:150px;resize:vertical}
+textarea:focus,input:focus,button:focus-visible,summary:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin:12px 0}
+button{font:inherit;font-weight:600;cursor:pointer;border-radius:8px;padding:10px 18px;border:1.5px solid var(--acc);background:var(--acc);color:#fff}
+@media(prefers-color-scheme:dark){button{color:#08201d}}
+button.sec{background:transparent;color:var(--acc)}
+button.sm{padding:5px 12px;font-size:.9rem}
+.hint{color:var(--mute);font-size:.92rem;margin:4px 0}
+.counts{display:flex;gap:10px;flex-wrap:wrap;margin:12px 0}
+.chip{display:inline-block;padding:3px 10px;border-radius:99px;font-size:.9rem;font-weight:700}
+.chip.confirmed{background:var(--okbg);color:var(--ok)}.chip.unclear{background:var(--unbg);color:var(--un)}.chip.missing{background:var(--mibg);color:var(--mi)}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:22px;align-items:start}
+@media(max-width:820px){.grid{grid-template-columns:1fr}}
+.panel{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:16px 18px}
+#orig{font-family:"Iowan Old Style",Palatino,Georgia,serif;font-size:1.15rem;line-height:1.8;white-space:pre-wrap;overflow-wrap:anywhere}
+mark{color:inherit;border-radius:3px;padding:1px 2px}
+mark.confirmed{background:var(--okbg);text-decoration:underline solid var(--ok) 2px;text-underline-offset:4px}
+mark.unclear{background:var(--unbg);text-decoration:underline wavy var(--un) 1.5px;text-underline-offset:4px}
+.card{border-left:5px solid var(--line);padding:8px 0 8px 14px;margin:0 0 14px}
+.card.confirmed{border-color:var(--ok)}.card.unclear{border-color:var(--un)}.card.missing{border-color:var(--mi)}
+blockquote{margin:6px 0;padding:0;font-style:italic;overflow-wrap:anywhere}
+.q{margin:6px 0;font-weight:600}
+.ans{display:flex;gap:8px;margin-top:6px}.ans input{padding:6px 10px}
+.out{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:18px}
+.out textarea{min-height:300px;font:.95rem/1.5 ui-monospace,Consolas,monospace}
+footer{padding:28px 20px 48px;color:var(--mute);font-size:.92rem}
+[hidden]{display:none!important}
+@media print{header .lead,.row,.ans,.sample,button,footer,#inputbox{display:none!important}.out textarea{min-height:0;height:auto;border:0}}
+</style>
+</head>
+<body>
+<header>
+  <h1>Reqora</h1>
+  <p class="lead">Paste a project request. Reqora shows what the client actually said, what is unclear, and what is missing, and never fills the gaps with guesses.</p>
+</header>
+<main>
+  <section id="inputbox" aria-labelledby="t1">
+    <h2 id="t1">1. Paste the request</h2>
+    <label for="req" class="hint">One request from a chat or email</label>
+    <textarea id="req" placeholder="Example: Build a modern website quickly."></textarea>
+    <div class="row">
+      <button id="go">Review request</button>
+      <button id="clear" class="sec">Clear</button>
+      <span class="hint">Try an example:</span>
+      <button class="sec sm sample" data-i="0">Short and vague</button>
+      <button class="sec sm sample" data-i="1">Detailed</button>
+      <button class="sec sm sample" data-i="2">Half-defined</button>
+    </div>
+    <p class="hint">Runs in your browser. Your text is not stored or sent anywhere.</p>
+    <p id="msg" role="status" class="hint"></p>
+  </section>
+
+  <section id="res" hidden aria-labelledby="t2">
+    <h2 id="t2" tabindex="-1">2. Review</h2>
+    <div class="counts" aria-label="Summary">
+      <span class="chip confirmed">✓ Confirmed: <span id="n-confirmed">0</span></span>
+      <span class="chip unclear">~ Unclear: <span id="n-unclear">0</span></span>
+      <span class="chip missing">? Missing: <span id="n-missing">0</span></span>
+    </div>
+    <div class="grid">
+      <div class="panel"><h3>Original request</h3><div id="orig"></div>
+        <p class="hint">Straight underline: stated clearly. Wavy underline: vague wording.</p></div>
+      <div class="panel"><h3>Points found</h3><div id="list"></div></div>
+    </div>
+
+    <h2>3. Edit and copy</h2>
+    <p class="hint">Adding a client answer above rebuilds these three boxes, so copy or finish your edits first. Unresolved items always read “To be confirmed”.</p>
+    <div class="out">
+      <div><h3>Project brief</h3><textarea id="brief" aria-label="Project brief"></textarea><div class="row"><button class="sec cp" data-t="brief">Copy brief</button></div></div>
+      <div><h3>Deliverables checklist</h3><textarea id="chk" aria-label="Deliverables checklist"></textarea><div class="row"><button class="sec cp" data-t="chk">Copy checklist</button></div></div>
+      <div><h3>Questions for the client</h3><textarea id="qs" aria-label="Questions for the client"></textarea><div class="row"><button class="sec cp" data-t="qs">Copy questions</button></div></div>
+    </div>
+    <div class="row"><button id="dl">Download all as .md</button><button id="pr" class="sec">Print or save as PDF</button></div>
+  </section>
+</main>
+<footer>Reqora uses fixed rules, not an AI model. Every label comes from a phrase you can see in the request. Unusual wording can be missed, so check the results and edit them.</footer>
+
+<script>
+/* ---------- Rule engine ---------- */
+const NUM='(?:\\d+|one|two|three|four|five|six|seven|eight|nine|ten|twelve)';
+const MON='(?:jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec)[a-z]*';
+const DAY='(?:mon|tues?|wed(?:nes)?|thu(?:rs)?|fri|sat(?:ur)?|sun)(?:day)?';
+const LBL={confirmed:'Confirmed',unclear:'Unclear',missing:'Missing'};
+const ICON={confirmed:'✓',unclear:'~',missing:'?'};
+
+/* Each decision: id, display name, priority weight, question if missing, pattern for clearly stated values */
+const CATS=[
+{id:'deliverable',name:'What to build',w:9,miss:'What exactly should be delivered (for example a website, an app, a logo or files)?',
+ ok:/\b(web ?site|web app(?:lication)?|landing page|mobile app|app|e-?commerce (?:site|store)|online store|store|portfolio|blog|dashboard|logo|poster|brochure|video|chatbot|api|software|platform|game|presentation)\b/gi},
+{id:'scope',name:'Pages / screens',w:9,miss:'How many pages or screens are needed, and which ones?',
+ ok:new RegExp('\\b'+NUM+'[\\s-]*(?:pages?|screens?|sections?|slides?|templates?)\\b','gi')},
+{id:'features',name:'Features',w:8,miss:'Which features must it have (for example login, payments, a contact form)?',
+ ok:/\b(log ?in|sign ?up|register|payments?|pay(?:ing)? online|checkout|cart|contact form|order form|search|admin(?: panel)?|chat|booking|book(?:ing)? classes|newsletter|gallery|blog|dark mode|multi-?language|multilingual|responsive|mobile[- ]friendly|works? on mobile|seo|analytics|notifications?|reviews?|map|calendar|upload|download|filters?)\b/gi},
+{id:'deadline',name:'Timeline',w:10,miss:'What is the deadline, and are there any milestones?',
+ ok:new RegExp('\\b(?:by|before|on|until|due|deadline(?: is)?)\\s+(?:the\\s+)?(?:\\d{1,2}(?:st|nd|rd|th)?\\s+(?:of\\s+)?)?'+MON+'(?:\\s+\\d{1,4})?|\\b'+MON+'\\s+\\d{1,2}(?:st|nd|rd|th)?\\b|\\b(?:within|in)\\s+'+NUM+'\\s+(?:days?|weeks?|months?|hours?)\\b|\\b\\d{1,2}[\\/.-]\\d{1,2}[\\/.-]\\d{2,4}\\b|\\b(?:by|before|on|until)\\s+(?:next\\s+)?'+DAY+'\\b|\\bby\\s+(?:tomorrow|tonight|end of (?:the )?(?:week|month|year))\\b','gi')},
+{id:'budget',name:'Budget',w:6,miss:'What is the budget for this project?',
+ ok:/(?:₹|rs\.?|inr|\$|usd|eur|£)\s?\d[\d,]*(?:\.\d+)?\s?(?:k|lakhs?)?|\b\d[\d,]*\s?(?:rupees|dollars|usd|inr|euros)\b/gi},
+{id:'resp',name:'Who provides what',w:8,miss:'Who will provide the content (text, images, logo) and who approves the work?',
+ ok:/[^.!?\n;]*\b(?:i|we|you|client|they|he|she)\s+(?:will|shall|can|'ll)\s+(?:provide|supply|send|write|give|share|handle|manage|take care of|approve|review)\b[^.!?\n;]*|\b(?:content|text|images?|photos?|logo)\b[^.!?\n;]{0,30}\b(?:provided|supplied|written|sent)\s+by\s+\w+/gi},
+{id:'constraints',name:'Constraints',w:2,miss:'',
+ ok:/[^.!?\n;]*\b(?:must|has to|have to|need to|needs to|only|without|cannot|can't|should not|shouldn't|at least|at most|no more than|compatible with)\b[^.!?\n;]*/gi},
+{id:'audience',name:'Who it is for',w:5,miss:'Who is it for, and what is its main purpose?',
+ ok:/\b(?:for|aimed at|targeting|target audience(?: is)?)\s+(?:our |my |the |a |an )?(?:[a-z-]+\s){0,2}(?:students?|customers?|clients?|users?|businesses|business|parents|kids|children|teachers|doctors|patients|startups?|shop|company|restaurant|cafe|bakery|school|college|team|gym|salon|clinic|brand|event|audience|people|members|travell?ers|freelancers)\b/gi},
+{id:'tech',name:'Technology / hosting',w:4,miss:'Is any technology, hosting or domain required?',
+ ok:/\b(wordpress|shopify|wix|squarespace|react|angular|vue|next\.?js|node(?:\.?js)?|django|flask|laravel|php|html|css|javascript|python|java|flutter|android|ios|firebase|mysql|mongodb|aws|hosting|domain|figma|canva)\b/gi},
+{id:'style',name:'Look and feel',w:3,miss:'Do you have preferred colours, brand guidelines or example sites you like?',
+ ok:/\b(?:colou?rs?|brand guidelines|style guide|fonts?|(?:red|blue|green|black|white|orange|yellow|purple|pink) (?:and|or|theme|colou?r)?)\b/gi},
+{id:'done',name:'Revisions / done',w:7,miss:'What will count as finished, and how many revision rounds are included?',
+ ok:new RegExp('\\b'+NUM+'\\s+(?:rounds? of\\s+)?(?:revisions?|changes|edits|iterations)\\b|\\bsign[- ]?off\\b|\\bapproved? by\\b|\\bacceptance\\b|\\bdefinition of done\\b','gi')}
+];
+
+/* Vague wording: pattern, which decision it affects, question to ask */
+const VAGUE=[
+[/\b(modern|sleek|trendy|stylish|cool|awesome|beautiful|attractive|eye-catching|catchy|professional|premium|creative|unique|clean|minimal(?:ist)?|nice|fancy)\b/gi,'style',t=>`What does "${t}" look like to you? Please share 2-3 example sites or preferred colours.`],
+[/\b(simple|easy|user-friendly|intuitive|basic)\b/gi,'scope',t=>`What should "${t}" include and leave out? Which features can wait?`],
+[/\b(asap|as soon as possible|urgent(?:ly)?|immediately|right away|soon|quick(?:ly)?|fast|next week|this week)\b/gi,'deadline',t=>`Which exact date does "${t}" mean? Is it a hard deadline?`],
+[/\b(cheap|affordable|low[- ]budget|budget[- ]friendly|reasonable price)\b/gi,'budget',t=>`What is the actual budget behind "${t}"?`],
+[/\b(?:a few|few|some|several|multiple|many)\s+(?:pages?|screens?|sections?|features?|items?)\b/gi,'scope',t=>`How many exactly is "${t}"?`],
+[/\b(?:etc\.?|and so on|and more|something like|stuff|things like)/gi,'scope',t=>`Please list everything that is included; "${t}" leaves it open.`],
+[/\b(high[- ]quality|robust|scalable|flexible|secure|reliable|best|as needed)\b/gi,'done',t=>`How will we measure "${t}"? What counts as done?`]
+];
+
+const SAMPLES=[
+'Build a modern website quickly.',
+'Hi, I run a small bakery in Chandigarh and need a simple website for my customers. It should have 5 pages: home, menu, about, gallery and contact. I will provide the photos and menu text. Budget is ₹15,000. Please deliver by 20 December. Must work on mobile and have an online order form. Not too fancy, just clean and professional.',
+"Need an app for my gym, something like Cult.fit but cheaper. Members should be able to book classes and pay online. Launch soon, I'll share more details later."
+];
+
+let src='',cur=[],ans={};
+const catOf=id=>CATS.find(c=>c.id===id);
+
+function analyze(text){
+  const items=[];let n=0;
+  const add=(c,status,quote,s,e,q)=>items.push({id:'i'+(n++),cat:c.id,status,quote,s,e,q});
+  CATS.forEach(c=>{
+    const seen=new Set();let found=false;
+    [...text.matchAll(c.ok)].forEach(m=>{
+      const t=m[0].trim(),k=t.toLowerCase();if(!t||seen.has(k))return;
+      seen.add(k);found=true;const s=m.index+m[0].indexOf(t);add(c,'confirmed',t,s,s+t.length);
+    });
+    VAGUE.filter(v=>v[1]===c.id).forEach(v=>[...text.matchAll(v[0])].forEach(m=>{
+      const t=m[0].trim(),k=t.toLowerCase();if(seen.has(k))return;
+      seen.add(k);found=true;add(c,'unclear',t,m.index,m.index+t.length,v[2](t));
+    }));
+    if(!found&&c.miss)add(c,'missing','',-1,-1,c.miss);
+  });
+  return items;
+}
+/* A client answer turns an open point into a confirmed one */
+const eff=i=>ans[i.id]?{...i,status:'confirmed',quote:ans[i.id],reply:true}:i;
+
+function fields(){
+  const f={};CATS.forEach(c=>f[c.id]=[]);
+  cur.map(eff).forEach(i=>{if(i.status==='confirmed')f[i.cat].push(i.reply?i.quote+' [client reply]':i.quote)});
+  return f;
+}
+function buildBrief(){
+  const f=fields();
+  let o='PROJECT BRIEF (draft)\nBuilt only from details stated in the request. Anything else is marked To be confirmed.\n\n';
+  CATS.forEach(c=>o+=c.name+': '+(f[c.id].length?f[c.id].join('; '):'To be confirmed')+'\n');
+  return o+'\nOriginal request:\n"'+src.trim()+'"\n';
+}
+function buildChecklist(){
+  const f=fields();let o='DELIVERABLES CHECKLIST\n\n';
+  CATS.forEach(c=>{
+    if(f[c.id].length)f[c.id].forEach(q=>o+='[ ] '+c.name+': '+q+'\n');
+    else o+='[ ] '+c.name+': To be confirmed\n';
+  });
+  return o;
+}
+function buildQuestions(){
+  const raw=cur.map(eff).filter(i=>i.status!=='confirmed'&&i.q),open=[];
+  raw.forEach(i=>{ /* several vague words in one decision become one question */
+    const first=open.find(o=>o.cat===i.cat&&o.status==='unclear'&&i.status==='unclear');
+    if(first){first.more=(first.more||[]).concat('"'+i.quote+'"')}else open.push({...i});
+  });
+  open.forEach(i=>{if(i.more)i.q+=' Also vague: '+i.more.join(', ')+'.'});
+  const w=i=>catOf(i.cat).w;
+  open.sort((a,b)=>w(b)-w(a));
+  if(!open.length)return 'No open questions: every point we track is confirmed.';
+  let o='Hi! Before I start, could you help me confirm these points?\n\n';
+  open.slice(0,8).forEach((i,k)=>o+=`${k+1}. [${w(i)>=8?'High':w(i)>=5?'Medium':'Low'}] ${i.q}\n`);
+  if(open.length>8)o+=`\n(${open.length-8} more lower-priority question(s) not shown.)`;
+  return o;
+}
+//--UI--
+/* ---------- Interface ---------- */
+const $=s=>document.querySelector(s);
+const mk=(t,c,x)=>{const e=document.createElement(t);if(c)e.className=c;if(x!=null)e.textContent=x;return e};
+const say=m=>{$('#msg').textContent=m};
+
+function render(){
+  $('#res').hidden=false;
+  const all=cur.map(eff);
+  Object.keys(LBL).forEach(s=>$('#n-'+s).textContent=all.filter(i=>i.status===s).length);
+
+  /* original text with marked phrases (shortest spans win when they overlap) */
+  const o=$('#orig');o.textContent='';
+  const acc=[];
+  all.filter(i=>i.s>=0).sort((a,b)=>(a.e-a.s)-(b.e-b.s)).forEach(i=>{if(!acc.some(a=>i.s<a.e&&a.s<i.e))acc.push(i)});
+  acc.sort((a,b)=>a.s-b.s);
+  let p=0;
+  acc.forEach(i=>{
+    o.append(src.slice(p,i.s));
+    const m=mk('mark',i.status==='unclear'?'unclear':'confirmed',src.slice(i.s,i.e));
+    m.title=catOf(i.cat).name+': '+LBL[i.status];o.append(m);p=i.e;
+  });
+  o.append(src.slice(p));
+
+  /* review list */
+  const L=$('#list');L.textContent='';
+  ['confirmed','unclear','missing'].forEach(st=>{
+    const g=all.filter(i=>i.status===st);if(!g.length)return;
+    L.append(mk('h3','',LBL[st]+' ('+g.length+')'));
+    g.forEach(i=>{
+      const name=catOf(i.cat).name,c=mk('article','card '+st);
+      c.append(mk('span','chip '+st,ICON[st]+' '+LBL[st]),mk('strong','',' '+name));
+      if(i.quote)c.append(mk('blockquote','',i.reply?i.quote+' (client reply)':'“'+i.quote+'”'));
+      if(i.reply){
+        const u=mk('button','sec sm','Undo answer');u.onclick=()=>{delete ans[i.id];render()};c.append(u);
+      }else if(i.q){
+        c.append(mk('p','q',i.q));
+        const f=mk('div','ans'),inp=mk('input'),b=mk('button','sec sm','Save answer');
+        inp.placeholder="Client's answer";inp.setAttribute('aria-label',"Client's answer for "+name);
+        b.onclick=()=>{const v=inp.value.trim();if(v){ans[i.id]=v;render()}};
+        inp.onkeydown=e=>{if(e.key==='Enter')b.click()};
+        f.append(inp,b);c.append(f);
+      }
+      L.append(c);
+    });
+  });
+  $('#brief').value=buildBrief();$('#chk').value=buildChecklist();$('#qs').value=buildQuestions();
+}
+
+$('#go').onclick=()=>{
+  const t=$('#req').value;
+  if(!t.trim()){say('Paste a project request first, or try one of the examples.');$('#req').focus();return}
+  src=t;cur=analyze(src);ans={};say('');render();
+  const h=$('#t2');h.scrollIntoView({behavior:'smooth'});h.focus();
+};
+$('#clear').onclick=()=>{$('#req').value='';$('#res').hidden=true;say('');$('#req').focus()};
+document.querySelectorAll('.sample').forEach(b=>b.onclick=()=>{$('#req').value=SAMPLES[b.dataset.i];$('#go').click()});
+
+async function copyText(id,btn){
+  const ta=$('#'+id),old=btn.textContent;
+  try{await navigator.clipboard.writeText(ta.value)}catch(e){ta.select();document.execCommand('copy')}
+  btn.textContent='Copied';setTimeout(()=>btn.textContent=old,1500);
+}
+document.querySelectorAll('.cp').forEach(b=>b.onclick=()=>copyText(b.dataset.t,b));
+$('#dl').onclick=()=>{
+  const t=$('#brief').value+'\n\n'+$('#chk').value+'\n\n'+'QUESTIONS FOR THE CLIENT\n'+$('#qs').value;
+  const a=mk('a');a.href=URL.createObjectURL(new Blob([t],{type:'text/markdown'}));a.download='reqora-brief.md';a.click();URL.revokeObjectURL(a.href);
+};
+$('#pr').onclick=()=>window.print();
+</script>
+</body>
+</html>
