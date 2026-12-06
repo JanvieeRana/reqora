@@ -112,7 +112,7 @@ const CATS=[
 {id:'scope',name:'Pages / screens',w:9,miss:'How many pages or screens are needed, and which ones?',
  ok:new RegExp('\\b'+NUM+'[\\s-]*(?:pages?|screens?|sections?|slides?|templates?)\\b','gi')},
 {id:'features',name:'Features',w:8,miss:'Which features must it have (for example login, payments, a contact form)?',
- ok:/\b(log ?in|sign ?up|register|payments?|pay(?:ing)? online|checkout|cart|contact form|order form|search|admin(?: panel)?|chat|booking|book(?:ing)? classes|newsletter|gallery|dark mode|multi-?language|multilingual|responsive|mobile[- ]friendly|works? on mobile|seo|analytics|notifications?|reviews?|map|calendar|upload|download|filters?|charts?|graphs?|order tracking|export|inventory|invoices?|user accounts?|profiles?|comments?|ratings?)\b/gi},
+ ok:/\b(log ?in|sign ?up|register|payments?|pay(?:ing)? online|checkout|cart|contact form|order form|search|admin(?: panel)?|chat|booking|book(?:ing)? appointments?|appointment booking|appointment scheduling|schedule appointments?|book(?:ing)? classes|newsletter|gallery|dark mode|multi-?language|multilingual|responsive|mobile[- ]friendly|works? on mobile|seo|analytics|notifications?|reviews?|map|calendar|upload|download|filters?|charts?|graphs?|order tracking|export|inventory|invoices?|user accounts?|profiles?|comments?|ratings?)\b/gi},
 {id:'deadline',name:'Timeline',w:10,miss:'What is the deadline, and are there any milestones?',
  ok:new RegExp('\\b(?:by|before|on|until|due|deadline(?: is)?)\\s+(?:the\\s+)?(?:\\d{1,2}(?:st|nd|rd|th)?\\s+(?:of\\s+)?)?'+MON+'(?:\\s+\\d{1,4})?|\\b'+MON+'\\s+\\d{1,2}(?:st|nd|rd|th)?\\b|\\b(?:within|in)\\s+'+NUM+'\\s+(?:days?|weeks?|months?|hours?)\\b|\\b\\d{1,2}[\\/.-]\\d{1,2}[\\/.-]\\d{2,4}\\b|\\b(?:by|before|on|until)\\s+(?:next\\s+)?'+DAY+'\\b','gi')},
 {id:'budget',name:'Budget',w:6,miss:'What is the budget for this project?',
@@ -163,6 +163,8 @@ function analyze(text){
     const seen=new Set();let found=false;
     [...text.matchAll(c.ok)].forEach(m=>{
       const t=m[0].trim(),k=t.toLowerCase();if(!t||seen.has(k))return;
+      /* A website mentioned as the place where a chatbot will appear is context, not a second deliverable. */
+      if(c.id==='deliverable' && /^(?:web ?site)$/i.test(t) && /\bchatbot\b/i.test(text) && /\bchatbot\s+for\s+(?:my|our|the)\s+[^.!?;]*\bwebsite\b/i.test(text))return;
       seen.add(k);found=true;const s=m.index+m[0].indexOf(t);add(c,'confirmed',t,s,s+t.length);
     });
     VAGUE.filter(v=>v[1]===c.id).forEach(v=>[...text.matchAll(v[0])].forEach(m=>{
