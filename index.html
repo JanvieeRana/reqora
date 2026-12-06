@@ -117,7 +117,7 @@ const CATS=[
 {id:'budget',name:'Budget',w:6,miss:'What is the budget for this project?',
  ok:/(?:₹|rs\.?|inr|\$|usd|eur|£)\s?\d[\d,]*(?:\.\d+)?\s?(?:k|lakhs?)?|\b\d[\d,]*\s?(?:rupees|dollars|usd|inr|euros)\b/gi},
 {id:'resp',name:'Who provides what',w:8,miss:'Who will provide the content (text, images, logo) and who approves the work?',
- ok:/[^.!?\n;]*\b(?:i|we|you|client|they|he|she)\s+(?:will|shall|can|'ll)\s+(?:provide|supply|send|write|give|share|handle|manage|take care of|approve|review)\b[^.!?\n;]*|\b(?:content|text|images?|photos?|logo)\b[^.!?\n;]{0,30}\b(?:provided|supplied|written|sent)\s+by\s+\w+/gi},
+ ok:/[^.!?\n;]*\b(?:i|we|you|client|they|he|she)(?:\s+(?:will|shall|can)|['’]ll)\s+(?:provide|supply|send|write|give|share|handle|manage|take care of|approve|review)\b(?!\s+(?:more|further|additional)\b)[^.!?\n;]*|\b(?:content|text|images?|photos?|logo)\b[^.!?\n;]{0,30}\b(?:provided|supplied|written|sent)\s+by\s+\w+/gi},
 {id:'constraints',name:'Constraints',w:2,miss:'',
  ok:/[^.!?\n;]*\b(?:must|has to|have to|need to|needs to|only|without|cannot|can't|should not|shouldn't|at least|at most|no more than|compatible with)\b[^.!?\n;]*/gi},
 {id:'audience',name:'Who it is for',w:5,miss:'Who is it for, and what is its main purpose?',
