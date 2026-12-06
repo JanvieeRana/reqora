@@ -138,10 +138,11 @@ const VAGUE=[
 [/\b(asap|as soon as possible|urgent(?:ly)?|immediately|right away|soon|quick(?:ly)?|fast|next week|this week|by tomorrow|by tonight|tomorrow|tonight|(?:by )?end of (?:the )?(?:week|month|year))\b/gi,'deadline',t=>`Which exact date does "${t}" mean? Is it a hard deadline?`],
 [/\b(?:around|about|approx\.?|approximately|roughly|nearly|up to)\s+(?:(?:₹|rs\.?|inr|\$|usd|eur|£)\s?\d[\d,]*(?:\.\d+)?\s?(?:k|lakhs?)?|\d[\d,]*\s?(?:rupees|dollars|usd|inr|euros))/gi,'budget',t=>`Is "${t}" a fixed budget or only an estimate? What is the maximum?`],
 [/\b(cheap(?:er)?|affordable|low[- ]budget|budget[- ]friendly|reasonable price)\b/gi,'budget',t=>`What is the actual budget behind "${t}"?`],
+[/\b(?:budget\s+(?:is\s+)?flexible|flexible\s+budget)\b/gi,'budget',t=>`What budget range or maximum should we plan for?`],
 [/\b(?:a few|few|some|several|multiple|many)\s+(?:pages?|screens?|sections?|features?|items?)\b/gi,'scope',t=>`How many exactly is "${t}"?`],
 [/\b(?:something|things|anything) like\s+[^\s,;!?]*[^\s.,;!?](?:\s+but\s+[^\s,;!?]*[^\s.,;!?])?/gi,'scope',t=>`What exactly should we take from "${t}": the layout, the features or the style?`],
 [/\b(?:etc\.?|and so on|and more|stuff)/gi,'scope',t=>`Please list everything that is included; "${t}" leaves it open.`],
-[/\b(high[- ]quality|robust|scalable|flexible|secure|reliable|best|as needed)\b/gi,'done',t=>`How will we measure "${t}"? What counts as done?`]
+[/\b(high[- ]quality|robust|scalable|secure|reliable|best|as needed)\b/gi,'done',t=>`How will we measure "${t}"? What counts as done?`]
 ];
 
 const SAMPLES=[
