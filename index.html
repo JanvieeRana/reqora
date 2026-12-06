@@ -152,7 +152,7 @@ const catOf=id=>CATS.find(c=>c.id===id);
 
 function analyze(text){
   const items=[];let n=0;
-    /* design-only requests (logo, poster...) do not need pages, features or technology */
+  /* design-only requests (logo, poster...) do not need pages, features or technology */
   const visual=/\b(logo|poster|brochure|video|presentation)\b/i.test(text)&&!/\b(web ?site|web app|landing page|app|store|platform|dashboard|chatbot|software|game|api|blog|portfolio)\b/i.test(text);
   const add=(c,status,quote,s,e,q)=>items.push({id:'i'+(n++),cat:c.id,status,quote,s,e,q});
   CATS.forEach(c=>{
@@ -165,7 +165,7 @@ function analyze(text){
       const t=m[0].trim(),k=t.toLowerCase();if(seen.has(k))return;
       seen.add(k);found=true;add(c,'unclear',t,m.index,m.index+t.length,v[2](t));
     }));
-        if(!found&&c.miss&&!(visual&&['scope','features','tech'].includes(c.id)))add(c,'missing','',-1,-1,c.miss);c,'missing','',-1,-1,c.miss);
+    if(!found&&c.miss&&!(visual&&['scope','features','tech'].includes(c.id)))add(c,'missing','',-1,-1,c.miss);
   });
   return items;
 }
