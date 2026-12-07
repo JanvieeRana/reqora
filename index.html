@@ -112,17 +112,17 @@ const CATS=[
 {id:'scope',name:'Pages / screens',w:9,miss:'How many pages or screens are needed, and which ones?',
  ok:new RegExp('\\b'+NUM+'[\\s-]*(?:pages?|screens?|sections?|slides?|templates?)\\b','gi')},
 {id:'features',name:'Features',w:8,miss:'Which features must it have (for example login, payments, a contact form)?',
- ok:/\b(log ?in|sign ?up|register|payments?|pay(?:ing)? online|checkout|cart|contact form|order form|search|admin(?: panel)?|chat|booking|book(?:ing)? appointments?|appointment booking|appointment scheduling|schedule appointments?|book(?:ing)? classes|newsletter|gallery|dark mode|multi-?language|multilingual|responsive|mobile[- ]friendly|works? on mobile|seo|analytics|notifications?|reviews?|map|calendar|upload|download|filters?|charts?|graphs?|order tracking|export|inventory|invoices?|user accounts?|profiles?|comments?|ratings?)\b/gi},
+ ok:/\b(log ?in|sign ?up|register|payments?|pay(?:ing)? online|checkout|cart|contact form|order form|search|admin(?: panel)?|chat|booking|book(?:ing)? classes|newsletter|gallery|dark mode|multi-?language|multilingual|responsive|mobile[- ]friendly|works? on mobile|seo|analytics|notifications?|reviews?|map|calendar|upload|download|filters?|charts?|graphs?|order tracking|export|inventory|invoices?|user accounts?|profiles?|comments?|ratings?)\b/gi},
 {id:'deadline',name:'Timeline',w:10,miss:'What is the deadline, and are there any milestones?',
  ok:new RegExp('\\b(?:by|before|on|until|due|deadline(?: is)?)\\s+(?:the\\s+)?(?:\\d{1,2}(?:st|nd|rd|th)?\\s+(?:of\\s+)?)?'+MON+'(?:\\s+\\d{1,4})?|\\b'+MON+'\\s+\\d{1,2}(?:st|nd|rd|th)?\\b|\\b(?:within|in)\\s+'+NUM+'\\s+(?:days?|weeks?|months?|hours?)\\b|\\b\\d{1,2}[\\/.-]\\d{1,2}[\\/.-]\\d{2,4}\\b|\\b(?:by|before|on|until)\\s+(?:next\\s+)?'+DAY+'\\b','gi')},
 {id:'budget',name:'Budget',w:6,miss:'What is the budget for this project?',
- ok:/(?<!\b(?:around|about|approx\.?|approximately|roughly|nearly|up to)\s)(?:(?:₹|rs\.?|inr|\$|usd|eur|£)\s?\d[\d,]*(?:\.\d+)?\s?(?:k|lakhs?)?|\b\d[\d,]*\s?(?:rupees|dollars|usd|inr|euros)\b)/gi},
+ ok:/(?<!\b(?:around|about|approx\.?|approximately|roughly|nearly|up to)\s)(?:(?:₹|rs\.?|inr|\$|usd|eur|£)\s?\d(?:[\d,]*\d)?(?:\.\d+)?\s?(?:k|lakhs?)?|\b\d(?:[\d,]*\d)?\s?(?:rupees|dollars|usd|inr|euros)\b)/gi},
 {id:'resp',name:'Who provides what',w:8,miss:'Who will provide the content (text, images, logo) and who approves the work?',
  ok:/[^.!?\n;]*\b(?:i|we|you|client|they|he|she)(?:\s+(?:will|shall|can)|['’]ll)\s+(?:provide|supply|send|write|give|share|handle|manage|take care of|approve|review)\b(?!\s+(?:more|further|additional)\b)[^.!?\n;]*|\b(?:content|text|images?|photos?|logo)\b[^.!?\n;]{0,30}\b(?:provided|supplied|written|sent)\s+by\s+\w+/gi},
 {id:'constraints',name:'Constraints',w:2,miss:'',
  ok:/[^.!?\n;]*\b(?:must|has to|have to|need to|needs to|only|without|cannot|can't|should not|shouldn't|at least|at most|no more than|compatible with)\b[^.!?\n;]*/gi},
 {id:'audience',name:'Who it is for / purpose',w:5,miss:'Who is it for, and what is its main purpose?',
- ok:/\b(?:for|aimed at|targeting|target audience(?: is)?)\s+(?:our |my |the |a |an )?(?:[a-z-]+\s){0,2}(?:students?|customers?|clients?|users?|businesses|business|parents|kids|children|teachers|doctors|patients|startups?|shop|company|restaurant|cafe|bakery|school|college|team|gym|salon|clinic|brand|event|audience|people|stories|story|trips?|projects?|work|photos?|portfolio|courses?|podcast|newsletter|channel|ngo|hotel|agency|studio|members|travell?ers|freelancers)\b|(?<!able\s)\bto\s+(?:track|monitor|showcase|promote|sell|manage|organi[sz]e|display|collect|automate|streamline|schedule|record)\b[^.!?\n;,]*/gi},
+ ok:/\b(?:for|aimed at|targeting|target audience(?: is)?)\s+(?:our |my |the |a |an )?(?:[a-z-]+\s){0,2}(?:students?|customers?|clients?|users?|businesses|business|parents|kids|children|teachers|doctors|patients|startups?|shop|company|restaurant|cafe|bakery|school|college|team|gym|salon|clinic|brand|event|audience|people|stories|story|trips?|projects?|work|photos?|portfolio|courses?|podcast|newsletter|channel|ngo|hotel|agency|studio|launch|campaign|release|promotion|sale|wedding|conference|fest|festival|exhibition|meetup|workshop|competition|members|travell?ers|freelancers)\b|(?<!able\s)\bto\s+(?:track|monitor|showcase|promote|sell|manage|organi[sz]e|display|collect|automate|streamline|schedule|record)\b[^.!?\n;,]*/gi},
 {id:'tech',name:'Technology / hosting',w:4,miss:'Is any technology, hosting or domain required?',
  ok:/\b(wordpress|shopify|wix|squarespace|react|angular|vue|next\.?js|node(?:\.?js)?|django|flask|laravel|php|html|css|javascript|python|java|flutter|android|ios|firebase|mysql|mongodb|aws|hosting|domain|figma|canva)\b/gi},
 {id:'style',name:'Look and feel',w:3,miss:'Do you have preferred colours, brand guidelines or example sites you like?',
@@ -136,12 +136,13 @@ const VAGUE=[
 [/\b(modern|sleek|trendy|stylish|cool|awesome|beautiful|attractive|eye-catching|catchy|professional|premium|creative|unique|clean(?:er)?|minimal(?:ist)?|nic(?:e|er)|fancy|prettier|sleeker)\b/gi,'style',t=>`What does "${t}" look like to you? Please share 2-3 example sites or preferred colours.`],
 [/\b(simpl(?:e|er)|easy|easier|user-friendly|intuitive|basic)\b/gi,'scope',t=>`What should "${t}" include and leave out? Which features can wait?`],
 [/\b(asap|as soon as possible|urgent(?:ly)?|immediately|right away|soon|quick(?:ly)?|fast|next week|this week|by tomorrow|by tonight|tomorrow|tonight|(?:by )?end of (?:the )?(?:week|month|year))\b/gi,'deadline',t=>`Which exact date does "${t}" mean? Is it a hard deadline?`],
-[/\b(?:around|about|approx\.?|approximately|roughly|nearly|up to)\s+(?:(?:₹|rs\.?|inr|\$|usd|eur|£)\s?\d[\d,]*(?:\.\d+)?\s?(?:k|lakhs?)?|\d[\d,]*\s?(?:rupees|dollars|usd|inr|euros))/gi,'budget',t=>`Is "${t}" a fixed budget or only an estimate? What is the maximum?`],
+[/\b(?:around|about|approx\.?|approximately|roughly|nearly|up to)\s+(?:(?:₹|rs\.?|inr|\$|usd|eur|£)\s?\d(?:[\d,]*\d)?(?:\.\d+)?\s?(?:k|lakhs?)?|\d(?:[\d,]*\d)?\s?(?:rupees|dollars|usd|inr|euros))/gi,'budget',t=>`Is "${t}" a fixed budget or only an estimate? What is the maximum?`],
+[/\b(?:budget\s+(?:is\s+|are\s+)?(?:flexible|open|negotiable|tbd|tight|limited|reasonable|decent|small|big|high|low)|(?:flexible|open|limited|tight|small|low|high|big|reasonable)\s+budget|negotiable)\b/gi,'budget',t=>`What is the real budget behind "${t}"? Is there a maximum?`],
 [/\b(cheap(?:er)?|affordable|low[- ]budget|budget[- ]friendly|reasonable price)\b/gi,'budget',t=>`What is the actual budget behind "${t}"?`],
-[/\b(?:budget\s+(?:is\s+)?flexible|flexible\s+budget)\b/gi,'budget',t=>`What budget range or maximum should we plan for?`],
 [/\b(?:a few|few|some|several|multiple|many)\s+(?:pages?|screens?|sections?|features?|items?)\b/gi,'scope',t=>`How many exactly is "${t}"?`],
+[/\b(better|improve|improved|improvement|revamp|revamped|enhance|enhanced|upgrade|upgraded|overhaul|refresh)\b/gi,'scope',t=>`What exactly should change with "${t}"? Which pages or parts, and how will we know it is better?`],
 [/\b(?:something|things|anything) like\s+[^\s,;!?]*[^\s.,;!?](?:\s+but\s+[^\s,;!?]*[^\s.,;!?])?/gi,'scope',t=>`What exactly should we take from "${t}": the layout, the features or the style?`],
-[/\b(?:etc\.?|and so on|and more|stuff)/gi,'scope',t=>`Please list everything that is included; "${t}" leaves it open.`],
+[/\b(?:etc\.?|and so on|and more(?=\s*(?:[.,;!?]|$))|stuff)/gi,'scope',t=>`Please list everything that is included; "${t}" leaves it open.`],
 [/\b(high[- ]quality|robust|scalable|secure|reliable|best|as needed)\b/gi,'done',t=>`How will we measure "${t}"? What counts as done?`]
 ];
 
@@ -157,21 +158,20 @@ const catOf=id=>CATS.find(c=>c.id===id);
 function analyze(text){
   const items=[];let n=0;
   /* design-only requests (logo, poster...) do not need pages, features or technology */
+  const single=/\blanding page\b/i.test(text)&&!/\b(web ?site|web app|multi-?page|app|store|platform|dashboard)\b/i.test(text);
   const visual=/\b(logo|poster|brochure|video|presentation)\b/i.test(text)&&!/\b(web ?site|web app|landing page|app|store|platform|dashboard|chatbot|software|game|api|blog|portfolio)\b/i.test(text);
   const add=(c,status,quote,s,e,q)=>items.push({id:'i'+(n++),cat:c.id,status,quote,s,e,q});
   CATS.forEach(c=>{
     const seen=new Set();let found=false;
     [...text.matchAll(c.ok)].forEach(m=>{
       const t=m[0].trim(),k=t.toLowerCase();if(!t||seen.has(k))return;
-      /* A website mentioned as the place where a chatbot will appear is context, not a second deliverable. */
-      if(c.id==='deliverable' && /^(?:web ?site)$/i.test(t) && /\bchatbot\b/i.test(text) && /\bchatbot\s+for\s+(?:my|our|the)\s+[^.!?;]*\bwebsite\b/i.test(text))return;
       seen.add(k);found=true;const s=m.index+m[0].indexOf(t);add(c,'confirmed',t,s,s+t.length);
     });
     VAGUE.filter(v=>v[1]===c.id).forEach(v=>[...text.matchAll(v[0])].forEach(m=>{
       const t=m[0].trim(),k=t.toLowerCase();if(seen.has(k))return;
       seen.add(k);found=true;add(c,'unclear',t,m.index,m.index+t.length,v[2](t));
     }));
-    if(!found&&c.miss&&!(visual&&['scope','features','tech'].includes(c.id)))add(c,'missing','',-1,-1,c.miss);
+    if(!found&&c.miss&&!((visual&&['scope','features','tech'].includes(c.id))||(single&&c.id==='scope')))add(c,'missing','',-1,-1,c.miss);
   });
   return items;
 }
