@@ -75,7 +75,6 @@ We tested the live site with realistic requests and recorded every result in [TE
 - "cleaner" and "better" were not flagged. Comparative words are now flagged.
 - "book appointments" was missed as a feature. Booking phrases are now recognised.
 
-Feedback from other users: [add here: how many people tried it and what they said, or delete this line]
 
 ### Progress against our Round 1 plan
 
@@ -92,7 +91,7 @@ Planned roles (from our Round 1 plan): Vishavdeep Kaur, team leader, rule engine
 What each of us did in Round 2:
 
 - **Janvi Rana:** created and published the repository and the live site, tested 15 requests, found the problems listed in the testing log, uploaded each fix, and prepared the documentation.
-- **Vishavdeep Kaur:** tested the live site with two requests (A and B in the testing log) and reported the results. [Vishavdeep: add any other work you did, such as commits, or delete this line]
+- **Vishavdeep Kaur:** tested the live site with two requests (A and B in the testing log) and reported the results. [Vishavdeep: She also reviewed the results and helped decide which problems to fix.]
 
 ## Known limitations
 
